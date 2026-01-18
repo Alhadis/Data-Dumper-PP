@@ -48,8 +48,12 @@ unwrapping the outer C<$VAR1 = {…}> block.
 sub pp {
 	my $ref = shift;
 	my %opts = (highlight => 1, unwrap => 1, print => 1);
-	if($#_ > 0){
-		%opts = (%opts, $%_[0]);
+	if($#_ >= 0){
+		my $add_opts = shift;
+		my ($key, $value);
+		while(($key, $value) = each %$add_opts){
+			$opts{$key} = $value;
+		}
 	}
 	my $dump = Dumper($ref);
 	$dump =~ s/^(?:  )+/"\t"x(length($&)\/2)/gme;

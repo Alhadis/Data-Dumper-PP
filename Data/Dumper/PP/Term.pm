@@ -70,7 +70,7 @@ sub get_cols {
 	}
 	if($cols = `stty size 2>/dev/null`){
 		chomp($cols);
-		my @size = split " ", $size;
+		my @size = split " ", $cols;
 		$cols = int $size[1];
 		return $cols if $cols > 0;
 	}
