@@ -11,13 +11,14 @@ Data::Dumper::PP - pretty-printer for L<Data::Dumper> output
 	# Write pretty-printed hash to STDOUT
 	pp \%hash;
 	
-	# As above, but with syntax highlighting included
-	pp \%hash, {highlight => 1};
+	# As above, but with syntax highlighting disabled
+	pp \%hash, {highlight => 0};
 
 =head1 DESCRIPTION
 
 This module exports a function named C<pp> that calls L<Data::Dumper>
-on its argument, modifies the returned string, then prints it to STDOUT.
+on its argument, modifies the returned string, and optionally prints
+it to STDOUT before returning the final result.
 
 =cut
 
@@ -37,11 +38,37 @@ $Data::Dumper::Sortkeys = 1;
 $Data::Dumper::Trailingcomma = 1;
 
 
-=head2 pp $ref [, %options]
+=head1 FUNCTIONS
+
+=head2 pp $ref [, $options]
 
 Pretty-print the output of L<Data::Dumper>, replacing the 2-space indentation
 style used when L<$Data::Dumper::Indent> is set to C<1> with actual tabs, and
 unwrapping the outer C<$VAR1 = {…}> block.
+
+A hash reference may be passed as a secondary argument to refine the behaviour
+of the pretty-printing procedure. The following options (and their defaults)
+are as follows:
+
+=over 4
+
+=item C<highlight> (default: C<1>)
+
+Whether syntax highlighting is enabled or not. Enabling this option doesn't
+guarantee that output I<will> be highlighted, as other factors like redirection
+and environment variables can influence whether highlighting is applied to the
+final result. See L<should_highlight|Data::Dumper::PP::Highlight::should_highlight>
+
+=item C<print> (default: C<1>)
+
+Whether the pretty-printed result should be written to STDOUT before returning.
+
+=item C<unwrap> (default: C<1>)
+
+Strip the enclosing C<$VAR1 = …> wrapper added by L<Data::Dumper>. Output is
+dedented by one level, and the trailing comma of the last item is stripped.
+
+=back
 
 =cut
 
