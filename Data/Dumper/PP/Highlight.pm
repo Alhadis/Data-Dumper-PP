@@ -1,8 +1,22 @@
 package Data::Dumper::PP::Highlight;
 
+=encoding utf8
+
 =head1 NAME
 
-Data::Dumper::PP::Highlight - syntax highlighting for L<Data::Dumper> output
+C<Data::Dumper::PP::Highlight> – syntax highlighting for L<Data::Dumper> output
+
+=head1 SYNOPSIS
+
+	use Data::Dumper::PP::Highlight;
+
+	# Highlight scalar values
+	my $str = highlight("Colourful string\\n");
+	my $int = highlight(40);
+	my $und = highlight(undef);
+
+	# Print SGR-encoded strings to stdout
+	printf "String: %s\nInteger: %s\nUndefined: %s\n", $str, $int, $und;
 
 =head1 DESCRIPTION
 
@@ -35,11 +49,17 @@ our $unFade = "\e[22m";       # Disable dimmed text
 our $reset  = "\e[39m";       # Set foreground colour to default
 
 
-=head2 escstr $input
+=head2 Functions
+
+All functions are exported by default.
+
+=over 4
+
+=item B<escstr>(I<$input>)
 
 Highlight escape sequences inside a double-quoted string literal.
 
-This function is called internally by L<highlight> when evaluating
+This function is called internally by L<highlight()|/highlight($input)> when evaluating
 the replacement string for a matched string literal.
 
 =cut
@@ -61,7 +81,7 @@ sub escstr {
 }
 
 
-=head2 highlight $input
+=item B<highlight>(I<$input>)
 
 Insert ANSI escape sequences to highlight the output of L<Data::Dumper>.
 
@@ -84,16 +104,19 @@ sub highlight {
 }
 
 
-=head2 should_highlight
+=item B<should_highlight>()
 
 Check whether it's safe to use ANSI escape sequences, based on whether
 STDOUT is attached to a terminal-like device (as informed by L<isatty(3)>).
 
-Additionally, the C<$NO_COLOR> and C<$FORCE_COLOR> environment variables
-are interrogated firsthand if defined. The latter takes precedence over the
-former if both are present in the environment. C<$FORCE_COLOR> may be set
-to C<1>, C<2>, C<3>, C<true>, or the empty string; assigning any other value
-will cause colours to be disabled, as per L<node(1)>.
+Additionally, the C<L<$NO_COLOR|https://no-color.org/>> and C<$FORCE_COLOR>
+environment variables are interrogated firsthand if defined. The latter takes
+precedence over the former if both are present in the environment. C<$FORCE_COLOR>
+may be set to C<1>, C<2>, C<3>, C<true>, or the empty string; assigning any other
+value will cause colours to be disabled, as per L<node(1)>.
+
+Non-US spellings (C<$NO_COLOUR>, C<$FORCE_COLOUR>) are supported as a fallback
+if their American counterparts are undefined in the environment.
 
 =cut
 
@@ -115,3 +138,18 @@ sub should_highlight {
 }
 
 1;
+
+__END__
+
+=back
+
+=head1 SEE ALSO
+
+L<Data::Dumper::PP>,
+L<Data::Dumper::PP::Term>,
+L<Data::Dumper>.
+
+=head1 AUTHOR
+
+Copyright E<copy> 2026, John Gardner E<lt>gardnerZ<>johnZ<>gZ<>@Z<>gmailZ<>.Z<>comE<gt>.
+Freely released under the L<ISC license|https://opensource.org/licenses/ISC>.
