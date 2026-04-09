@@ -42,6 +42,7 @@ our $esc    = "\e[35m";       # Escape sequences within quoted strings
 our $num    = "\e[38;5;13m";  # Numeric literals
 our $op     = "\e[38;5;9m";   # Operators such as “=>”
 our $undef  = "\e[38;5;8m";   # Undefined value
+our $var    = "\e[38;5;76m";  # Pseudo-variable labels such as "$VAR1"
 
 # Style effects
 our $fade   = "\e[2m";        # Enable dimmed text
@@ -55,9 +56,12 @@ All functions are exported by default.
 
 =over 4
 
-=item B<escstr>(I<$input>)
+=item B<escstr>(I<$input>[, I<$no_interpolate>])
 
-Highlight escape sequences inside a double-quoted string literal.
+Highlight escape sequences inside a quoted string literal.
+
+When I<C<$no_interpolate>> is passed a truthy value, only single-quotes and backslashes
+are escaped, as per the interpolation rules of single-quoted strings.
 
 This function is called internally by L<highlight()|/highlight($input)> when evaluating
 the replacement string for a matched string literal.
@@ -66,6 +70,10 @@ the replacement string for a matched string literal.
 
 sub escstr {
 	my $input = shift;
+	if(shift){
+		$input =~ s/\\(?:\\|')/$esc$&$str/g;
+		return $input;
+	}
 	$input =~ s/\\
 		(?: \\ | "                           # Backslash or double-quote
 		| [abefnrt]                          # Fixed characters
@@ -91,15 +99,21 @@ Returns a copy of the original string embedded with terminal formatting codes.
 
 sub highlight {
 	my $quote = "$fade\"$unFade";
+	my $apost = "$fade'$unFade";
 	my $input = shift;
 	$input =~ s/
 		(?:^\t*|\x20) \K
 		" ((?:[^"\\]|\\.)*+) "
 	/$str.$quote.escstr($1).$quote.$reset/gmex;
+	$input =~ s/
+		(?:^\t*|\x20) \K
+		' ((?:[^'\\]|\\.)*+) '
+	/$str.$apost.escstr($1,1).$apost.$reset/gmex;
 	$input =~ s/ \K=>(?= )/$op=>$reset/g;
 	$input =~ s/ \Kundef(?=,?$)/$undef$&$reset/gm;
 	$input =~ s/ \K(-?\d+)(?=,?$)/$num$1$reset/gm;
-	$input =~ s/[,\{]$|\},?$/$fade$&$unFade/gm;
+	$input =~ s/(?:,|\{\}?|\[\]?)$|(?:\{?\}|\[?\])[,;]?$/$fade$&$unFade/gm;
+	$input =~ s/^\$(VAR\d+) +(=)(?=$|\s)/${var}$fade\$${unFade}$1 $op=$reset/g;
 	return set_tabs(4) . "$input" . set_tabs(8);
 }
 

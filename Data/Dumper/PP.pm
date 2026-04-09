@@ -70,6 +70,7 @@ sub pp {
 	
 	if($opts{unwrap}){
 		$dump =~ s/\A\$VAR\d+ = \{\R|,\R\};\R?\z//g;
+		$dump =~ s/\A\$VAR\d+ = (\{\}|\[\]);?$/$1/g;
 		$dump =~ s/^\t//gm;
 	}
 	$dump =~ s/\R+$//;
